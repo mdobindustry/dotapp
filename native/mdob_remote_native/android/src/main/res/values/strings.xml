@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="mdob_accessibility_label">MDOB Remote Access – remote control</string>
+    <string name="mdob_accessibility_label">dotapp – remote control</string>
     <string name="mdob_accessibility_description">Lets a device you paired and approved perform taps, swipes, typing and navigation on this device, only during a remote session you accept. A red border and an End session button are always shown while it is active. It never acts outside an approved session and does not collect data.</string>
-    <string name="mdob_notification_label">MDOB Remote Access – notification sharing</string>
+    <string name="mdob_notification_label">dotapp – notification sharing</string>
     <string name="mdob_capture_channel">Remote session</string>
     <string name="mdob_capture_title">Screen shared with %1$s</string>
-    <string name="mdob_capture_text">Tap to open MDOB Remote Access. Use Stop to end immediately.</string>
+    <string name="mdob_capture_text">Tap to open dotapp. Use Stop to end immediately.</string>
     <string name="mdob_stop">Stop</string>
     <string name="mdob_overlay_banner">Remote session · %1$s</string>
     <string name="mdob_overlay_end">End session</string>

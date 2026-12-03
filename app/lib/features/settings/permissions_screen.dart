@@ -50,12 +50,12 @@ class _PermissionsScreenState extends State<PermissionsScreen> with WidgetsBindi
         title: const Text('Remote control uses Accessibility'),
         content: const SingleChildScrollView(
           child: Text(
-            'MDOB Remote Access uses the Android Accessibility API to perform taps, swipes, typing and '
+            'dotapp uses the Android Accessibility API to perform taps, swipes, typing and '
             'Back/Home actions sent by a device YOU paired, only during a session YOU approved.\n\n'
             '• It does not run outside an approved session.\n'
-            '• It does not collect, store or send your personal data or screen content to MDOB servers.\n'
+            '• It does not collect, store or send your personal data or screen content to dotapp servers.\n'
             '• A red border and an "End session" button are always visible during a session.\n\n'
-            'Next: find "MDOB Remote Access – remote control" in the list and switch it on.',
+            'Next: find "dotapp – remote control" in the list and switch it on.',
           ),
         ),
         actions: [
@@ -80,7 +80,7 @@ class _PermissionsScreenState extends State<PermissionsScreen> with WidgetsBindi
                   icon: Icons.info_outline,
                   color: MdobColors.amber,
                   text: 'On iPhone and iPad, Apple does not allow other apps to control the device. This device can '
-                      'control Android devices and share its screen (view only) through Screen Recording › MDOB.',
+                      'control Android devices and share its screen (view only) through Screen Recording › dotapp.',
                 ),
               )
             : st == null

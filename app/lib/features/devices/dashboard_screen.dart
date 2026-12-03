@@ -91,7 +91,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               if (controllable.isEmpty)
                 const InfoBanner(
                   icon: Icons.add_link,
-                  text: 'No devices yet. On the phone you want to control, open MDOB › Pair device › "Show code", '
+                  text: 'No devices yet. On the phone you want to control, open dotapp › Pair device › "Show code", '
                       'then scan it from here.',
                 ),
               _Grid(children: [for (final d in controllable) DeviceCard(device: d, onRefresh: _load)]),

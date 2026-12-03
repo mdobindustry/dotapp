@@ -28,7 +28,7 @@ void main() {
           ]),
         ),
       ));
-      expect(find.text('MDOB Remote Access'), findsOneWidget);
+      expect(find.text('dotapp'), findsOneWidget);
       expect(find.text('Full control'), findsOneWidget);
       expect(find.text('Direct'), findsOneWidget);
     });

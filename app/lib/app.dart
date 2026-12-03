@@ -63,7 +63,7 @@ class _MdobAppState extends State<MdobApp> {
       child: ListenableBuilder(
         listenable: widget.services,
         builder: (context, _) => MaterialApp.router(
-          title: 'MDOB Remote Access',
+          title: 'dotapp',
           debugShowCheckedModeBanner: false,
           theme: mdobTheme(Brightness.light),
           darkTheme: mdobTheme(Brightness.dark),

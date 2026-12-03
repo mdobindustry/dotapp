@@ -142,7 +142,7 @@ class _ShowCodeScreenState extends State<ShowCodeScreen> {
                 text: 'On iPhone and iPad, Apple allows screen viewing and guidance only. Remote touch control is not possible.',
               ),
             ),
-          const Text('On the other device, open MDOB Remote Access › Pair device › "Control another device" and scan this code.',
+          const Text('On the other device, open dotapp › Pair device › "Control another device" and scan this code.',
               textAlign: TextAlign.center),
           const SizedBox(height: 24),
           if (_error != null) InfoBanner(icon: Icons.error_outline, color: MdobColors.red, text: '$_error'),

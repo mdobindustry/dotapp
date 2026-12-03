@@ -4,8 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'tokens.dart';
 
-/// Original MDOB INDUSTRY mark: a rounded tile with a stylised "M" whose middle
-/// stroke ends in a signal dot with two arcs (a remote link).
+/// Original dotapp mark: a rounded tile with a lowercase "d" followed by a
+/// teal signal dot with two arcs ("dot" + remote link).
 class MdobLogo extends StatelessWidget {
   const MdobLogo({super.key, this.size = 48});
   final double size;
@@ -34,21 +34,17 @@ class _LogoPainter extends CustomPainter {
       ..strokeWidth = w * 0.09
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
-    final m = Path()
-      ..moveTo(w * 0.24, w * 0.72)
-      ..lineTo(w * 0.24, w * 0.30)
-      ..lineTo(w * 0.47, w * 0.56)
-      ..lineTo(w * 0.70, w * 0.30)
-      ..lineTo(w * 0.70, w * 0.50);
-    canvas.drawPath(m, stroke);
-    final dot = Offset(w * 0.70, w * 0.70);
-    canvas.drawCircle(dot, w * 0.065, Paint()..color = MdobColors.teal);
+    // Lowercase "d": round bowl plus a tall stem on the right.
+    canvas.drawCircle(Offset(w * 0.40, w * 0.58), w * 0.14, stroke);
+    canvas.drawLine(Offset(w * 0.54, w * 0.24), Offset(w * 0.54, w * 0.72), stroke);
+    final dot = Offset(w * 0.71, w * 0.68);
+    canvas.drawCircle(dot, w * 0.06, Paint()..color = MdobColors.teal);
     final arc = Paint()
       ..color = MdobColors.teal
       ..style = PaintingStyle.stroke
       ..strokeWidth = w * 0.045
       ..strokeCap = StrokeCap.round;
-    for (final rad in [0.13, 0.21]) {
+    for (final rad in [0.12, 0.19]) {
       canvas.drawArc(Rect.fromCircle(center: dot, radius: w * rad), -pi * 0.15, pi * 0.55, false, arc);
     }
   }
@@ -68,7 +64,7 @@ class MdobWordmark extends StatelessWidget {
       MdobLogo(size: compact ? 32 : 44),
       const SizedBox(width: 12),
       Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-        Text('MDOB Remote Access', style: (compact ? t.titleMedium : t.titleLarge)?.copyWith(fontWeight: FontWeight.w800)),
+        Text('dotapp', style: (compact ? t.titleMedium : t.titleLarge)?.copyWith(fontWeight: FontWeight.w800)),
         Text('by MDOB INDUSTRY',
             style: t.labelSmall?.copyWith(letterSpacing: 1.4, color: Theme.of(context).colorScheme.onSurfaceVariant)),
       ]),

@@ -160,7 +160,7 @@ class RemoteHost(private val context: Context) : RemoteHostApi {
             val values = ContentValues().apply {
                 put(MediaStore.Downloads.DISPLAY_NAME, safeName)
                 put(MediaStore.Downloads.MIME_TYPE, mimeType.ifBlank { "application/octet-stream" })
-                put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/MDOB Remote Access")
+                put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/dotapp")
                 put(MediaStore.Downloads.IS_PENDING, 1)
             }
             val resolver = context.contentResolver
@@ -171,10 +171,10 @@ class RemoteHost(private val context: Context) : RemoteHostApi {
             values.put(MediaStore.Downloads.IS_PENDING, 0)
             resolver.update(uri, values, null, null)
             src.delete()
-            return "Downloads/MDOB Remote Access/$safeName"
+            return "Downloads/dotapp/$safeName"
         }
         // Android 8-9: app-specific external Downloads folder (no storage permission needed).
-        val dir = File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "MDOB Remote Access").apply { mkdirs() }
+        val dir = File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "dotapp").apply { mkdirs() }
         val dest = File(dir, safeName)
         src.copyTo(dest, overwrite = true)
         src.delete()

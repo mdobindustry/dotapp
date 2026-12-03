@@ -170,7 +170,7 @@ class RemoteSession extends ChangeNotifier {
 
   Future<void> _startCapture() async {
     if (!PlatformInfo.isAndroid) {
-      throw 'iPhone/iPad screen sharing uses the MDOB broadcast extension (Control Center › Screen Recording › MDOB).';
+      throw 'iPhone/iPad screen sharing uses the dotapp broadcast extension (Control Center › Screen Recording › dotapp).';
     }
     // 1) System consent dialog ("Start now"). Cannot be bypassed — by design.
     final ok = await Helper.requestCapturePermission();

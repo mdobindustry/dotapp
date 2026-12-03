@@ -23,7 +23,7 @@ final class SampleHandler: RPBroadcastSampleHandler {
   override func broadcastStarted(withSetupInfo setupInfo: [String: NSObject]?) {
     guard let s = SharedSession.load(appGroup: appGroup), !s.isExpired else {
       finishBroadcastWithError(NSError(domain: "MDOB", code: 1, userInfo: [
-        NSLocalizedDescriptionKey: "No approved MDOB session. Approve the request in the MDOB app first.",
+        NSLocalizedDescriptionKey: "No approved dotapp session. Approve the request in the dotapp app first.",
       ]))
       return
     }

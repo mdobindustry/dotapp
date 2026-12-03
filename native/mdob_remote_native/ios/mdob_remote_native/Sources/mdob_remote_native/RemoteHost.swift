@@ -57,6 +57,6 @@ final class RemoteHost: RemoteHostApi {
     let dest = docs.appendingPathComponent(safe.isEmpty ? "file" : safe)
     if FileManager.default.fileExists(atPath: dest.path) { try FileManager.default.removeItem(at: dest) }
     try FileManager.default.moveItem(at: URL(fileURLWithPath: tempPath), to: dest)
-    return "Files › MDOB Remote Access › Received › \(dest.lastPathComponent)"
+    return "Files › dotapp › Received › \(dest.lastPathComponent)"
   }
 }

@@ -33,7 +33,7 @@ class _LoginScreenState extends State<LoginScreen> {
     final s = context.services;
     final url = ServerConfig.normalize(_server.text);
     if (!ServerConfig.isAllowed(url)) {
-      showError(context, 'Enter your MDOB server address (https://...)');
+      showError(context, 'Enter your dotapp server address (https://...)');
       setState(() => _showServer = true);
       return;
     }

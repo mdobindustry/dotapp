@@ -92,7 +92,7 @@ class SettingsScreen extends StatelessWidget {
           FutureBuilder(
             future: PackageInfo.fromPlatform(),
             builder: (_, snap) => Text(
-              'MDOB Remote Access ${snap.data?.version ?? ''}\n© MDOB INDUSTRY',
+              'dotapp ${snap.data?.version ?? ''}\n© MDOB INDUSTRY',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodySmall,
             ),
