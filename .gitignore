@@ -1,0 +1,21 @@
+# secrets
+.env
+*.jks
+*.keystore
+key.properties
+backend/data/
+# Go
+backend/bin/
+# Flutter / Android
+app/.dart_tool/
+app/build/
+app/.flutter-plugins
+app/.flutter-plugins-dependencies
+app/android/.gradle/
+app/android/local.properties
+app/android/app/.cxx/
+app/ios/Pods/
+app/ios/.symlinks/
+*.iml
+.idea/
+.DS_Store

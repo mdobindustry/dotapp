@@ -1,0 +1,68 @@
+# MDOB Remote Access — single-VPS "Personal" deployment.
+# Usage: cp .env.example .env  (fill in secrets)  &&  docker compose up -d
+# Caddy terminates TLS (automatic certificates) and proxies to the server.
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: mdob
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: mdob
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mdob"]
+      interval: 5s
+      retries: 10
+
+  server:
+    build: ../backend
+    restart: unless-stopped
+    depends_on:
+      postgres: { condition: service_healthy }
+    env_file: .env
+    environment:
+      MDOB_DATABASE_URL: postgres://mdob:${POSTGRES_PASSWORD}@postgres:5432/mdob?sslmode=disable
+      MDOB_KEY_DIR: /data/keys
+    volumes: [keys:/data/keys]
+    ports: ["127.0.0.1:8080:8080"]
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [server]
+    ports: ["80:80", "443:443"]
+    environment:
+      MDOB_DOMAIN: ${MDOB_DOMAIN:?set MDOB_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+
+  coturn:
+    image: coturn/coturn:4.6
+    restart: unless-stopped
+    network_mode: host   # TURN needs a wide UDP port range; host networking avoids mapping it
+    command:
+      - -n
+      - --listening-port=3478
+      - --tls-listening-port=5349
+      - --use-auth-secret
+      - --static-auth-secret=${MDOB_TURN_SECRET:?set MDOB_TURN_SECRET}
+      - --realm=${MDOB_DOMAIN}
+      - --external-ip=${PUBLIC_IP:?set PUBLIC_IP}
+      - --min-port=49160
+      - --max-port=49400
+      - --fingerprint
+      - --no-cli
+      - --no-multicast-peers
+      - --denied-peer-ip=10.0.0.0-10.255.255.255
+      - --denied-peer-ip=172.16.0.0-172.31.255.255
+      - --denied-peer-ip=192.168.0.0-192.168.255.255
+      - --denied-peer-ip=127.0.0.0-127.255.255.255
+      - --user-quota=4
+      - --total-quota=200
+
+volumes:
+  pgdata:
+  keys:
+  caddy_data:
