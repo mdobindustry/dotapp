@@ -17,6 +17,7 @@ complete feasibility and platform-capability analysis.
 | 04 | [System architecture](docs/phase-0/04-architecture.md) |
 | 05 | [Development roadmap](docs/phase-0/05-development-roadmap.md) |
 | 06 | [Infrastructure requirements](docs/phase-0/06-infrastructure-requirements.md) |
+| 07 | [Decisions log](docs/phase-0/07-decisions-log.md) |
 
 ## Platform capabilities at a glance
 

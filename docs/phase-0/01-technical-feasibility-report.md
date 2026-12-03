@@ -329,6 +329,9 @@ The outcomes are recorded in a short spike report. They change estimates, not ar
 
 ## 10. Decisions needed from you (product owner)
 
+> **Update 2026-12-03:** Items 3 (direct APK), 6 (email + phone OTP) and 8 (free, personal
+> use first) are decided. See `07-decisions-log.md` for their consequences.
+
 1. **Accept the iOS scope:** view-only plus annotation assistance, no iPhone remote control.
 2. **Attended-only for v1**: is unattended access through OEM SDKs a later track?
 3. **Distribution:** Google Play (strongly recommended, avoids "restricted settings"),
