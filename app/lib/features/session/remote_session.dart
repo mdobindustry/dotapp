@@ -175,9 +175,18 @@ class RemoteSession extends ChangeNotifier {
     final ok = await Helper.requestCapturePermission();
     if (!ok) throw 'Permission to share the screen was declined.';
     // 2) Visible foreground service with Stop action (required on Android 10+ / 14+).
+    //    It must be running before the projection is created.
     await _host.startCaptureService(peerName);
-    // 3) Start capturing.
-    _localStream = await navigator.mediaDevices.getDisplayMedia({'video': true, 'audio': false});
+    // 3) Start capturing (retry once while the service finishes starting).
+    for (var attempt = 0;; attempt++) {
+      await Future<void>.delayed(Duration(milliseconds: attempt == 0 ? 400 : 1200));
+      try {
+        _localStream = await navigator.mediaDevices.getDisplayMedia({'video': true, 'audio': false});
+        break;
+      } catch (e) {
+        if (attempt >= 2) rethrow;
+      }
+    }
     // 4) Red border + End session button above all apps; enables input.
     await _host.showSessionOverlay(peerName);
     RemoteHostEvents.setUp(_RemoteEvents(this));
@@ -551,9 +560,17 @@ class RemoteSession extends ChangeNotifier {
     notifyListeners();
   }
 
+  bool _disposed = false;
+
+  @override
+  void notifyListeners() {
+    if (!_disposed) super.notifyListeners();
+  }
+
   @override
   void dispose() {
     if (phase != SessionPhase.ended) end('user_ended');
+    _disposed = true;
     renderer.dispose();
     super.dispose();
   }

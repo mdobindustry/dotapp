@@ -33,6 +33,7 @@ class _HostScreenState extends State<HostScreen> {
   @override
   void dispose() {
     _clock?.cancel();
+    s.dispose();
     super.dispose();
   }
 

@@ -1,7 +1,13 @@
 # Android: build & install the APK (direct distribution)
 
 ## Build
-Requirements: Flutter (stable), Android SDK (platform 36, build-tools), JDK 17+.
+Requirements: Flutter (stable), Android SDK (**platform 37**, needed by permission_handler; build-tools), JDK 17+.
+
+If Maven Central rate-limits your build (HTTP 429), set an optional mirror that is
+checked before Maven Central:
+```bash
+export MDOB_MAVEN_MIRROR=https://maven-central.storage-download.googleapis.com/maven2/
+```
 
 ```bash
 cd app
@@ -10,6 +16,9 @@ flutter build apk --release --dart-define=MDOB_API_URL=https://api.example.com
 # output: app/build/app/outputs/flutter-apk/app-release.apk
 ```
 Smaller per-device files: `flutter build apk --release --split-per-abi`.
+
+Without `--dart-define=MDOB_API_URL` the app asks for the server address on the
+sign-in screen (it must be `https://`).
 
 ## Release signing (do this once, keep the key safe)
 ```bash

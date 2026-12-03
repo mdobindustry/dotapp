@@ -26,7 +26,7 @@ class _ControllerScreenState extends State<ControllerScreen> {
 
   @override
   void dispose() {
-    if (s.phase != SessionPhase.ended) s.end('user_ended');
+    s.dispose(); // ends the session if still open and releases the renderer
     super.dispose();
   }
 

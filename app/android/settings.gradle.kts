@@ -11,6 +11,7 @@ pluginManagement {
     includeBuild("$flutterSdkPath/packages/flutter_tools/gradle")
 
     repositories {
+        System.getenv("MDOB_MAVEN_MIRROR")?.let { maven { url = uri(it) } }
         google()
         mavenCentral()
         gradlePluginPortal()

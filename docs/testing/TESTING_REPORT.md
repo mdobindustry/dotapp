@@ -41,7 +41,8 @@
 | Artifact | Result |
 |---|---|
 | Go server binary | ✅ built, smoke-tested (`/healthz`, OTP request in dev mode) |
-| Android debug APK | see section 4 |
+| Android debug APK | ✅ built (`flutter build apk --debug`), all Kotlin native code compiles |
+| Android release APK | ✅ built, 111.8 MB universal, signed with the **debug key** (no release keystore yet); manifest checked: package `com.mdobindustry.remoteaccess`, minSdk 26, target/compile SDK 37, foreground service type `mediaProjection`, Accessibility and Notification-listener services declared, no microphone/location/contacts permissions |
 | Docker image / compose | ⬜ not run (no Docker daemon in build environment) |
 | iOS | ⬜ requires macOS + Xcode |
 

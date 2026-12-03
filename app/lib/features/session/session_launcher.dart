@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mdob_remote_native/mdob_remote_native.dart';
+import 'package:permission_handler/permission_handler.dart' as ph;
 
 import '../../core/models.dart';
 import '../../core/realtime.dart';
@@ -132,6 +133,8 @@ class _IncomingSessionListenerState extends State<IncomingSessionListener> with 
       await s.api.declineSession(sessionId).catchError((_) {});
       return;
     }
+    // Android 13+: the "screen is shared" notification needs this permission to be visible.
+    if (Platform.isAndroid) await ph.Permission.notification.request();
     final session = await RemoteSession.acceptAsRemote(s, sessionId, controllerId, name);
     if (session.phase == SessionPhase.ended) {
       final c2 = widget.navigatorKey.currentContext;
