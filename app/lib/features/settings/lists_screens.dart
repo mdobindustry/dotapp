@@ -103,7 +103,7 @@ class HistoryScreen extends StatelessWidget {
                       title: Text(r.role == 'controller' ? 'You controlled ${r.remoteName}' : '${r.controllerName} accessed this device'),
                       subtitle: Text('${_fmt.format(r.requestedAt.toLocal())} · ${r.status}'
                           '${r.duration != null ? ' · ${r.duration!.inMinutes}m ${r.duration!.inSeconds % 60}s' : ''}'
-                          '${r.endReason != null ? ' · ${r.endReason}' : ''}'),
+                          '${r.endReason != null && r.endReason != r.status ? ' · ${r.endReason}' : ''}'),
                     ),
                   ),
               ]);

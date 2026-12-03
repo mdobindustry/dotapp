@@ -311,13 +311,13 @@ func (s *Server) handleListTrust(w http.ResponseWriter, r *http.Request) {
 	}
 	defer rows.Close()
 	type grant struct {
-		ID                 string    `json:"id"`
-		Direction          string    `json:"direction"` // "can_control" | "controlled_by"
-		PeerDeviceID       string    `json:"peer_device_id"`
-		PeerName           string    `json:"peer_name"`
-		PeerPlatform       string    `json:"peer_platform"`
-		PeerOnline         bool      `json:"peer_online"`
-		CreatedAt          time.Time `json:"created_at"`
+		ID           string    `json:"id"`
+		Direction    string    `json:"direction"` // "can_control" | "controlled_by"
+		PeerDeviceID string    `json:"peer_device_id"`
+		PeerName     string    `json:"peer_name"`
+		PeerPlatform string    `json:"peer_platform"`
+		PeerOnline   bool      `json:"peer_online"`
+		CreatedAt    time.Time `json:"created_at"`
 	}
 	out := []grant{}
 	for rows.Next() {

@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,6 +10,7 @@ import 'config.dart';
 import 'crypto.dart';
 import 'realtime.dart';
 import 'token_store.dart';
+import 'platform_info.dart';
 
 /// Root object holding the long-lived services. Notifies listeners when the
 /// sign-in state, server URL or theme changes.
@@ -31,10 +31,11 @@ class AppServices extends ChangeNotifier {
   RealtimeClient get realtime => _realtime ??= RealtimeClient(api);
   String? get deviceId => _api?.session?.deviceId;
 
-  static Future<AppServices> create() async {
+  /// [key] can be replaced only by the developer browser preview (main_preview.dart).
+  static Future<AppServices> create({DeviceKey? key}) async {
     final prefs = await SharedPreferences.getInstance();
     final theme = ThemeMode.values.byName(prefs.getString('mdob.theme') ?? 'system');
-    final s = AppServices._(SecureStore(), DeviceKey(), await ServerConfig.load(), theme);
+    final s = AppServices._(SecureStore(), key ?? DeviceKey(), await ServerConfig.load(), theme);
     if (s.hasServer) {
       s.api.session = await s.store.readSession();
       if (s.signedIn) s.realtime.start();
@@ -68,9 +69,13 @@ class AppServices extends ChangeNotifier {
 
   /// Description of this device sent at registration.
   Future<Map<String, dynamic>> deviceDescription(String name) async {
+    if (PlatformInfo.isWeb) {
+      // Developer browser preview only. Reported as a view-only device.
+      return {'name': name, 'platform': 'ios', 'model': 'Browser preview', 'os_version': 'Web', 'app_version': 'preview'};
+    }
     final info = DeviceInfoPlugin();
     final pkg = await PackageInfo.fromPlatform();
-    if (Platform.isAndroid) {
+    if (PlatformInfo.isAndroid) {
       final a = await info.androidInfo;
       return {
         'name': name,
@@ -85,8 +90,9 @@ class AppServices extends ChangeNotifier {
   }
 
   Future<String> suggestedDeviceName() async {
+    if (PlatformInfo.isWeb) return 'Browser preview';
     final info = DeviceInfoPlugin();
-    if (Platform.isAndroid) {
+    if (PlatformInfo.isAndroid) {
       final a = await info.androidInfo;
       return '${a.manufacturer[0].toUpperCase()}${a.manufacturer.substring(1)} ${a.model}';
     }
@@ -95,7 +101,7 @@ class AppServices extends ChangeNotifier {
 
   Future<void> completeSignIn() async {
     realtime.start();
-    final caps = Platform.isAndroid ? ['screen', 'input', 'files', 'notifications'] : ['files', 'annotations'];
+    final caps = PlatformInfo.isAndroid ? ['screen', 'input', 'files', 'notifications'] : ['files', 'annotations'];
     unawaited(api.updateCurrentDevice({'capabilities': caps}).catchError((_) {}));
     notifyListeners();
   }

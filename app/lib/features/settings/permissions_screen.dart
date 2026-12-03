@@ -1,10 +1,10 @@
-import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:mdob_remote_native/mdob_remote_native.dart';
 
 import '../../design_system/tokens.dart';
 import '../../design_system/widgets.dart';
+import '../../core/platform_info.dart';
 
 /// Guided setup for the permissions remote control needs on Android, with the
 /// prominent disclosure required before enabling the Accessibility service.
@@ -73,7 +73,7 @@ class _PermissionsScreenState extends State<PermissionsScreen> with WidgetsBindi
     return Scaffold(
       appBar: AppBar(title: const Text('Permissions')),
       body: ResponsiveBody(
-        child: !Platform.isAndroid
+        child: !PlatformInfo.isAndroid
             ? const Padding(
                 padding: EdgeInsets.all(MdobSpace.lg),
                 child: InfoBanner(

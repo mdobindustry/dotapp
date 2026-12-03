@@ -89,12 +89,13 @@ class _ControllerScreenState extends State<ControllerScreen> {
             label: s.rttMs == null ? null : '${s.rttMs!.round()} ms · ${s.relayed ? 'Relayed' : 'Direct'}',
           ),
         const SizedBox(width: 8),
-        FilledButton.icon(
-          style: FilledButton.styleFrom(backgroundColor: MdobColors.red, minimumSize: const Size(0, 40)),
-          onPressed: _confirmEnd,
-          icon: const Icon(Icons.call_end, size: 18),
-          label: const Text('End'),
-        ),
+        if (s.phase != SessionPhase.ended)
+          FilledButton.icon(
+            style: FilledButton.styleFrom(backgroundColor: MdobColors.red, minimumSize: const Size(0, 40)),
+            onPressed: _confirmEnd,
+            icon: const Icon(Icons.call_end, size: 18),
+            label: const Text('End'),
+          ),
       ]),
     );
   }

@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,6 +9,7 @@ import '../../design_system/brand.dart';
 import '../../design_system/tokens.dart';
 import '../../design_system/widgets.dart';
 import '../session/session_launcher.dart';
+import '../../core/platform_info.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -126,7 +126,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ListTile(
               leading: const CircleAvatar(child: Icon(Icons.qr_code_2)),
               title: const Text('Let a device control this one'),
-              subtitle: Text(Platform.isIOS ? 'iPhone/iPad: view & assist only (Apple rules)' : 'Shows a one-time QR code and PIN'),
+              subtitle: Text(PlatformInfo.isIOS ? 'iPhone/iPad: view & assist only (Apple rules)' : 'Shows a one-time QR code and PIN'),
               onTap: () {
                 Navigator.pop(ctx);
                 context.push('/pair/show');

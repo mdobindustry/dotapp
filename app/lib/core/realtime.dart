@@ -3,8 +3,10 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:web_socket_channel/io.dart';
+import 'package:web_socket_channel/web_socket_channel.dart';
 
 import 'api_client.dart';
+import 'platform_info.dart';
 
 class RealtimeEvent {
   RealtimeEvent(this.type, this.sessionId, this.from, this.data);
@@ -26,7 +28,7 @@ class RealtimeClient {
   final ApiClient api;
   final _events = StreamController<RealtimeEvent>.broadcast();
   final _connected = StreamController<bool>.broadcast();
-  IOWebSocketChannel? _ch;
+  WebSocketChannel? _ch;
   bool _running = false;
   int _attempt = 0;
   bool isConnected = false;
@@ -52,8 +54,12 @@ class RealtimeClient {
       final token = await api.accessToken();
       if (token == null) return;
       final wsUrl = api.baseUrl.replaceFirst(RegExp('^http'), 'ws');
-      final ch = IOWebSocketChannel.connect(Uri.parse('$wsUrl/v1/ws'),
-          headers: {'Authorization': 'Bearer $token'}, pingInterval: const Duration(seconds: 20));
+      // Browsers cannot set headers on a WebSocket, so the browser preview sends
+      // the token as a subprotocol (the server accepts both).
+      final WebSocketChannel ch = PlatformInfo.isWeb
+          ? WebSocketChannel.connect(Uri.parse('$wsUrl/v1/ws'), protocols: ['bearer.$token'])
+          : IOWebSocketChannel.connect(Uri.parse('$wsUrl/v1/ws'),
+              headers: {'Authorization': 'Bearer $token'}, pingInterval: const Duration(seconds: 20));
       await ch.ready;
       _ch = ch;
       _attempt = 0;

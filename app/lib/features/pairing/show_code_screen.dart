@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
@@ -9,6 +8,7 @@ import '../../core/models.dart';
 import '../../core/services.dart';
 import '../../design_system/tokens.dart';
 import '../../design_system/widgets.dart';
+import '../../core/platform_info.dart';
 
 /// Shown on the device that will BE controlled. Displays a one-time QR code + PIN,
 /// then asks the owner to approve the controller after comparing a 6-digit code.
@@ -133,7 +133,7 @@ class _ShowCodeScreenState extends State<ShowCodeScreen> {
       body: ResponsiveBody(
         maxWidth: 520,
         child: ListView(padding: const EdgeInsets.all(MdobSpace.lg), children: [
-          if (Platform.isIOS)
+          if (PlatformInfo.isIOS)
             const Padding(
               padding: EdgeInsets.only(bottom: 16),
               child: InfoBanner(

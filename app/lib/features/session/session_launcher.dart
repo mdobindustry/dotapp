@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,6 +11,7 @@ import '../../core/services.dart';
 import '../../design_system/tokens.dart';
 import '../../design_system/widgets.dart';
 import 'remote_session.dart';
+import '../../core/platform_info.dart';
 
 /// Controller side: request a session and open the viewer.
 Future<void> startControllerSession(BuildContext context, Device d) async {
@@ -106,9 +106,9 @@ class _IncomingSessionListenerState extends State<IncomingSessionListener> with 
         icon: const Icon(Icons.screen_share, size: 40, color: MdobColors.blue),
         title: const Text('Remote session request'),
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('"$name" wants to view${Platform.isAndroid ? ' and control' : ''} this device.'),
+          Text('"$name" wants to view${PlatformInfo.isAndroid ? ' and control' : ''} this device.'),
           const SizedBox(height: 12),
-          if (Platform.isAndroid && !status.accessibilityEnabled)
+          if (PlatformInfo.isAndroid && !status.accessibilityEnabled)
             const InfoBanner(
               icon: Icons.touch_app,
               color: MdobColors.amber,
@@ -117,7 +117,7 @@ class _IncomingSessionListenerState extends State<IncomingSessionListener> with 
             ),
           const SizedBox(height: 8),
           Text(
-            Platform.isAndroid
+            PlatformInfo.isAndroid
                 ? 'Android will ask you to confirm screen sharing. A red border and an "End session" button stay on screen the whole time.'
                 : 'You will be asked to start screen broadcast. iOS shows a red indicator while sharing.',
             style: const TextStyle(fontSize: 13),
@@ -134,7 +134,7 @@ class _IncomingSessionListenerState extends State<IncomingSessionListener> with 
       return;
     }
     // Android 13+: the "screen is shared" notification needs this permission to be visible.
-    if (Platform.isAndroid) await ph.Permission.notification.request();
+    if (PlatformInfo.isAndroid) await ph.Permission.notification.request();
     final session = await RemoteSession.acceptAsRemote(s, sessionId, controllerId, name);
     if (session.phase == SessionPhase.ended) {
       final c2 = widget.navigatorKey.currentContext;

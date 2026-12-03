@@ -41,6 +41,9 @@ type Config struct {
 
 	// Comma-separated E.164 country prefixes allowed for SMS (anti SMS-pumping), e.g. "+92,+971".
 	SMSAllowedPrefixes []string
+	// WSOrigins lists extra browser origins (host patterns) allowed to open the
+	// WebSocket, e.g. a local browser preview. Mobile apps send no Origin header.
+	WSOrigins []string
 }
 
 func env(key, def string) string {
@@ -83,6 +86,7 @@ func Load() (Config, error) {
 		TwilioToken:        env("MDOB_TWILIO_TOKEN", ""),
 		TwilioFrom:         env("MDOB_TWILIO_FROM", ""),
 		SMSAllowedPrefixes: list(env("MDOB_SMS_ALLOWED_PREFIXES", "")),
+		WSOrigins:          list(env("MDOB_WS_ORIGINS", "")),
 	}
 	if c.OTPSecret == "" {
 		if !c.DevMode {

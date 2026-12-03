@@ -307,7 +307,7 @@ func (s *Server) handleWS(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusUnauthorized, "unauthorized", "invalid or expired token")
 		return
 	}
-	ws, err := websocket.Accept(w, r, &websocket.AcceptOptions{Subprotocols: subproto})
+	ws, err := websocket.Accept(w, r, &websocket.AcceptOptions{Subprotocols: subproto, OriginPatterns: s.cfg.WSOrigins})
 	if err != nil {
 		return
 	}

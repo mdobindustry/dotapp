@@ -14,6 +14,7 @@ import '../../core/realtime.dart';
 import '../../core/services.dart';
 import '../../design_system/widgets.dart';
 import 'protocol.dart';
+import '../../core/platform_info.dart';
 
 enum SessionRole { controller, remote }
 
@@ -168,7 +169,7 @@ class RemoteSession extends ChangeNotifier {
   }
 
   Future<void> _startCapture() async {
-    if (!Platform.isAndroid) {
+    if (!PlatformInfo.isAndroid) {
       throw 'iPhone/iPad screen sharing uses the MDOB broadcast extension (Control Center › Screen Recording › MDOB).';
     }
     // 1) System consent dialog ("Start now"). Cannot be bypassed — by design.
@@ -551,7 +552,7 @@ class RemoteSession extends ChangeNotifier {
     }
     await _localStream?.dispose();
     _localStream = null;
-    if (!isController && Platform.isAndroid) {
+    if (!isController && PlatformInfo.isAndroid) {
       RemoteHostEvents.setUp(null);
       await _host.hideSessionOverlay().catchError((_) {});
       await _host.stopCaptureService().catchError((_) {});
