@@ -1,0 +1,284 @@
+openapi: 3.1.0
+info:
+  title: MDOB Remote Access API
+  version: 0.1.0
+  description: |
+    REST + WebSocket API of the MDOB Remote Access server (backend/).
+    The server coordinates accounts, devices, pairing and sessions. It never
+    receives screen content, input events, notifications or files — those travel
+    end-to-end encrypted over WebRTC between the two devices.
+
+    Device signatures: ECDSA P-256 over SHA-256, ASN.1 DER, base64. Signed
+    messages are domain-separated strings (see backend/internal/devicekey).
+servers:
+  - url: https://api.example.com
+security:
+  - bearer: []
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: JWT (ES256, 15 min) }
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties: { code: { type: string }, message: { type: string } }
+    Tokens:
+      type: object
+      properties:
+        access_token: { type: string }
+        access_expires_at: { type: string, format: date-time }
+        refresh_token: { type: string }
+        refresh_expires_at: { type: string, format: date-time }
+        user_id: { type: string, format: uuid }
+        device_id: { type: string, format: uuid }
+    DeviceInfo:
+      type: object
+      required: [name, platform, public_key]
+      properties:
+        name: { type: string, maxLength: 64 }
+        platform: { type: string, enum: [android, ios] }
+        model: { type: string }
+        os_version: { type: string }
+        app_version: { type: string }
+        public_key: { type: string, description: base64 SubjectPublicKeyInfo DER, P-256 }
+    Device:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        platform: { type: string }
+        model: { type: string }
+        os_version: { type: string }
+        app_version: { type: string }
+        public_key: { type: string }
+        capabilities: { type: array, items: { type: string, enum: [screen, input, files, notifications, annotations] } }
+        online: { type: boolean }
+        last_seen_at: { type: [string, "null"], format: date-time }
+        is_current: { type: boolean }
+        owned_by_me: { type: boolean }
+        control_grant_id: { type: [string, "null"], description: grant letting the caller control this device }
+        controlled_by_grant_id: { type: [string, "null"], description: grant letting this device control the caller }
+    Peer:
+      type: object
+      properties:
+        device_id: { type: string }
+        name: { type: string }
+        platform: { type: string }
+        model: { type: string }
+        public_key: { type: string }
+        owner_name: { type: string }
+paths:
+  /healthz:
+    get:
+      security: []
+      summary: Liveness + database check
+      responses: { "200": { description: ok }, "503": { description: database unavailable } }
+
+  /v1/auth/otp/request:
+    post:
+      security: []
+      summary: Send a 6-digit sign-in code by email or SMS
+      description: Rate limited per IP and per destination. Phone numbers must be E.164 (+923001234567).
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [channel, destination]
+              properties:
+                channel: { type: string, enum: [email, phone] }
+                destination: { type: string }
+      responses:
+        "200":
+          description: Code sent
+          content: { application/json: { schema: { type: object, properties: { challenge_id: { type: string }, expires_in: { type: integer } } } } }
+        "400": { description: invalid destination / country not supported }
+        "429": { description: rate limited }
+
+  /v1/auth/otp/verify:
+    post:
+      security: []
+      summary: Verify the code, create the account on first sign-in, register this device
+      description: "key_proof = sign('mdob-register-v1:' + challenge_id). Max 5 attempts per code."
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [challenge_id, code, device, key_proof]
+              properties:
+                challenge_id: { type: string }
+                code: { type: string }
+                device: { $ref: "#/components/schemas/DeviceInfo" }
+                key_proof: { type: string }
+      responses:
+        "200": { description: signed in, content: { application/json: { schema: { $ref: "#/components/schemas/Tokens" } } } }
+        "400": { description: invalid code / key proof }
+        "409": { description: key belongs to another account }
+
+  /v1/auth/refresh:
+    post:
+      security: []
+      summary: Rotate tokens (device-bound)
+      description: |
+        signature = sign('mdob-refresh-v1:' + refresh_token + ':' + timestamp); timestamp within ±5 min.
+        Re-using an already-rotated refresh token revokes every refresh token of the device.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [device_id, refresh_token, timestamp, signature]
+              properties:
+                device_id: { type: string }
+                refresh_token: { type: string }
+                timestamp: { type: string, description: unix seconds }
+                signature: { type: string }
+      responses:
+        "200": { description: new tokens, content: { application/json: { schema: { $ref: "#/components/schemas/Tokens" } } } }
+        "401": { description: invalid / expired / reused }
+
+  /v1/auth/logout:
+    post: { summary: Revoke this device's refresh tokens, responses: { "204": { description: signed out } } }
+
+  /v1/me:
+    get: { summary: Current user and device, responses: { "200": { description: profile } } }
+    patch:
+      summary: Update display name
+      requestBody: { content: { application/json: { schema: { type: object, properties: { display_name: { type: string, maxLength: 64 } } } } } }
+      responses: { "204": { description: updated } }
+
+  /v1/devices:
+    get:
+      summary: Own devices plus every device linked by an active trust grant
+      responses:
+        "200":
+          description: list
+          content: { application/json: { schema: { type: object, properties: { devices: { type: array, items: { $ref: "#/components/schemas/Device" } } } } } }
+  /v1/devices/current:
+    patch:
+      summary: Rename, set push token, report capabilities / versions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+                push_provider: { type: string, enum: [fcm, apns] }
+                push_token: { type: string }
+                capabilities: { type: array, items: { type: string } }
+                app_version: { type: string }
+                os_version: { type: string }
+      responses: { "204": { description: updated } }
+  /v1/devices/{id}:
+    delete:
+      summary: Remove one of your own devices (lost phone). Revokes tokens, grants and sessions immediately.
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "204": { description: removed }, "404": { description: not your device } }
+
+  /v1/pairings:
+    post:
+      summary: (Remote) create a one-time pairing code — QR + 8-digit PIN, 5 minutes
+      responses:
+        "201":
+          description: created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  pairing_id: { type: string }
+                  secret: { type: string }
+                  pin: { type: string }
+                  expires_at: { type: string, format: date-time }
+                  qr_payload: { type: string, example: "mdob://pair?id=...&s=...&fp=..." }
+  /v1/pairings/claim:
+    post:
+      summary: (Controller) claim with QR (pairing_id+secret) or PIN
+      description: Single use. 5 wrong secrets expire the pairing; per-IP and per-device rate limits. The SAS is NOT returned — compute it locally.
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, properties: { pairing_id: { type: string }, secret: { type: string }, pin: { type: string } } }
+      responses:
+        "200": { description: claimed, content: { application/json: { schema: { type: object, properties: { pairing_id: { type: string }, status: { type: string }, remote: { $ref: "#/components/schemas/Peer" } } } } } }
+        "404": { description: invalid or expired }
+  /v1/pairings/{id}:
+    get:
+      summary: Pairing status (either party)
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { description: status, controller/remote peer, grant_id when approved } }
+  /v1/pairings/{id}/approve:
+    post:
+      summary: (Remote) approve after comparing the 6-digit SAS
+      description: "signature = sign('mdob-pair-approve-v1:' + pairing_id + ':' + controller_device_id) by the remote device key."
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      requestBody: { content: { application/json: { schema: { type: object, properties: { signature: { type: string } } } } } }
+      responses: { "200": { description: approved, returns grant_id } }
+  /v1/pairings/{id}/reject:
+    post:
+      summary: (Remote) reject
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { description: rejected } }
+
+  /v1/trust:
+    get: { summary: "Grants: who can control this device (controlled_by) and what it can control (can_control)", responses: { "200": { description: list } } }
+  /v1/trust/{id}:
+    delete:
+      summary: Revoke (either side). Active sessions end immediately and both devices are notified.
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "204": { description: revoked } }
+
+  /v1/sessions:
+    post:
+      summary: (Controller) request a session with a trusted remote
+      requestBody: { content: { application/json: { schema: { type: object, properties: { remote_device_id: { type: string } } } } } }
+      responses:
+        "201": { description: "{session_id, status: requested, remote_online}" }
+        "403": { description: not paired }
+    get:
+      summary: Session history of this device (?status=requested&limit=50)
+      responses: { "200": { description: list } }
+  /v1/sessions/{id}/accept:
+    post:
+      summary: (Remote) accept within 2 minutes
+      description: "signature = sign('mdob-session-accept-v1:' + session_id)"
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { description: active }, "410": { description: request expired } }
+  /v1/sessions/{id}/decline:
+    post:
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { description: declined } }
+  /v1/sessions/{id}/end:
+    post:
+      summary: End (either side)
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, properties: { reason: { type: string, enum: [user_ended, emergency_stop, network_lost, os_capture_stopped, error, cancelled] } } }
+      responses: { "200": { description: ended } }
+
+  /v1/ice-servers:
+    get:
+      summary: STUN + short-lived TURN credentials (coturn use-auth-secret, 2 h)
+      responses: { "200": { description: "{ice_servers: [...], ttl}" } }
+  /v1/audit:
+    get: { summary: Security log of the account (metadata only, last 200), responses: { "200": { description: list } } }
+
+  /v1/ws:
+    get:
+      summary: Realtime WebSocket
+      description: |
+        Auth: `Authorization: Bearer <token>` header, or subprotocol `bearer.<token>`.
+        Server → device events: `pairing.claimed`, `pairing.approved`, `pairing.rejected`,
+        `session.requested`, `session.accepted`, `session.declined`, `session.ended`,
+        `trust.revoked`, `signal`, `error`.
+        Device → server: `{"type":"signal","session_id":"…","data":{…}}` — relayed to
+        the other party ONLY while the session is active. `data` is opaque to the server:
+        `{kind: offer|answer, sdp, sig}` where sig = sign('mdob-sdp-v1:'+session+':'+role+':'+dtls_fingerprint),
+        or `{kind: ice, candidate, sdpMid, sdpMLineIndex}`.
+      responses: { "101": { description: switching protocols } }

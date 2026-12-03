@@ -1,0 +1,36 @@
+name: mdob_remote_access
+description: "A new Flutter project."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  crypto: ^3.0.8
+  device_info_plus: ^13.3.0
+  file_picker: ^13.4.1
+  flutter:
+    sdk: flutter
+  flutter_secure_storage: ^11.2.0
+  flutter_webrtc: ^1.7.0
+  go_router: ^18.1.5
+  http: ^1.6.0
+  intl: ^0.20.3
+  material_ui: ^1.1.0
+  mdob_remote_native:
+    path: ../native/mdob_remote_native
+  mobile_scanner: ^7.5.0
+  package_info_plus: ^10.2.2
+  path_provider: ^2.1.6
+  qr_flutter: ^4.1.0
+  shared_preferences: ^2.5.6
+  web_socket_channel: ^3.0.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

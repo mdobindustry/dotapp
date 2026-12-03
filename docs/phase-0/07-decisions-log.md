@@ -72,3 +72,21 @@ Product-owner decisions and their technical consequences. Newest first.
    iPhone/iPad involved? An iPhone needs a paid Apple Developer membership, because
    free provisioning does not support the broadcast extension's App Groups or push
    notifications, and free installs expire after 7 days.)
+
+---
+
+## D-004 — Defaults chosen to proceed ("step by step khud karte jao")
+**Date:** 2026-12-03 · **Status:** Decided by engineering, owner may override
+
+| Open question | Default taken | Why |
+|---|---|---|
+| iOS scope | View & assist only; no iPhone remote control | Apple platform rule |
+| Unattended access | Attended sessions only in v1 | Android 14+ consent per session |
+| Huawei / no Google services | Not in v1 | Keeps v1 small; app still works in foreground |
+| Region | Configurable (self-hosted server address) | Personal use, owner picks VPS location |
+| Backend language | Go | Small, fast, single binary |
+| Push notifications (FCM/APNs) | Deferred; realtime WebSocket + polling on app open | Personal use; avoids Firebase setup |
+| Media server | None (peer-to-peer WebRTC) | End-to-end encryption, low cost |
+| Redis | Deferred; in-memory hub on one node | One VPS; interface ready for Redis |
+| State management | Plain `ChangeNotifier` + `InheritedNotifier` instead of Riverpod | Fewer dependencies |
+| Native modules | One Flutter plugin `native/mdob_remote_native` with separate `android/` (Kotlin) and `ios/` (Swift) folders, typed bridge via Pigeon | Clear separation, typed API |

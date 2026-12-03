@@ -68,3 +68,19 @@ func TestSASDeterministicAndKeyDependent(t *testing.T) {
 		t.Fatal("SAS does not depend on inputs")
 	}
 }
+
+// Golden vector shared with app/test/crypto_test.dart: both implementations
+// must produce the same SAS and fingerprint.
+func TestSASGoldenVector(t *testing.T) {
+	a := make([]byte, 91)
+	b := make([]byte, 91)
+	for i := range a {
+		a[i], b[i] = 1, 2
+	}
+	if got := SAS(a, b, "pairing-123"); got != "274904" {
+		t.Fatalf("SAS golden vector changed: %s", got)
+	}
+	if got := Fingerprint(a); got != "614E82506390A420" {
+		t.Fatalf("fingerprint golden vector changed: %s", got)
+	}
+}

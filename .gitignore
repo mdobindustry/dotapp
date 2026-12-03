@@ -19,3 +19,4 @@ app/ios/.symlinks/
 *.iml
 .idea/
 .DS_Store
+app/android/build/
